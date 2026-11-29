@@ -1,0 +1,1953 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="反捷径校验 Skill：阶段门禁 + 证据校验 + 工具拦截，强制编码 Agent 遵循标准工程师 SOP">
+      
+      
+      
+        <link rel="canonical" href="https://docs.xshayncka.dev/benchmarks/scale100-approval-request-2026-11-29/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Scale-100 批准申请：隔离诊断与恢复工具适配 - phase-barrier</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#scale-100" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="phase-barrier" class="md-header__button md-logo" aria-label="phase-barrier" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            phase-barrier
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Scale-100 批准申请：隔离诊断与恢复工具适配
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Xuqing0415/phase-barrier" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Xuqing0415/phase-barrier
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  快速开始
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../usage/" class="md-tabs__link">
+          
+  
+  
+  使用指南
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../integrations/" class="md-tabs__link">
+          
+  
+  
+  集成与生态
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorials/ci-incremental-gate/" class="md-tabs__link">
+          
+  
+  
+  教程
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../faq/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  FAQ
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../roadmap/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../release/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  发布与供应链安全
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../contributing/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  贡献指南
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  更新日志
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="phase-barrier" class="md-nav__button md-logo" aria-label="phase-barrier" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    phase-barrier
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Xuqing0415/phase-barrier" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Xuqing0415/phase-barrier
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    使用指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    使用指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI 使用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../control-plane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    人机控制面
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../control-security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    控制面安全验证
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    配置指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../semantic-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    语义级校验（v0.49.0）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../five-lines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    五道防线（v0.52.0）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../red-team/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    红队 Agent（路径 1，18 类逃逸技术，v0.60.0）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formal-invariants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    形式化不变量（路径 2，v0.58.0）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learning-defense/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学习型防线（路径 4，半自动闭环，v0.60.0）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../languages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    语言适配器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../github-action/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Action 门禁
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../publish-to-marketplace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Action 上架
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orchestrator-hooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    编排器钩子 SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../audit-logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    状态与审计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    拦截规则与安全加固
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构与设计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../custom-domain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    自定义域名（docs.xshayncka.dev）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    集成与生态
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    集成与生态
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../integrations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent 框架集成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件与生态
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugin-status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件状态
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../k8s/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s 部署
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../best-practices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最佳实践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    教程
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    教程
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/ci-incremental-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI 增量门禁
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/k8s-sidecar-grpc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s sidecar 加固与 gRPC 接口（v0.39.0 已实现）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/swe-bench-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SWE-bench 门禁基准
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/swe-bench-real/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SWE-bench 真实评测 harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../swe-bench-scale20/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SWE-bench Scale-20 实测报告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verified15-cached-2026-11-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SWE-bench Verified 缓存-15 交叉验证
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verified20-preregistered-report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SWE-bench Verified20 预注册执行报告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verified20-formal-gate-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verified20 门禁与官方评分差异审计
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../video-tutorial-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    视频教程模板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布与供应链安全
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    贡献指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    更新日志
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="scale-100">Scale-100 批准申请：隔离诊断与恢复工具适配<a class="headerlink" href="#scale-100" title="Permanent link">&para;</a></h1>
+<p>日期：2026-11-29。申请状态：<strong>待明确批准，当前不执行</strong>。本轮获准的第二次现场归档、只读审阅和文档提交已完成；下列诊断和适配实施尚未获准。它们都不包含正式恢复、模型调用或官方评分。</p>
+<h2 id="1">1. 归档及当前事实<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>第二次完整归档位于正式运行根的同级目录：</p>
+<p><code>.pytest_tmp/scale100_20261114_recovery_archive_20261129T114648Z_grade_failure</code></p>
+<ul>
+<li>覆盖完整运行根，1,345个文件、30,244,606字节，源/副本SHA256一致；含CSV、旧/当前launch、halt、第一次错误、两个attempt、原始Agent与评分证据、日志、索引、小时留档及lock文件。</li>
+<li>另保存74个原执行工作区快照文件（70冻结文件加4个清单/协议文件）及6个控制脚本。归档时间不是停机时间；真实停止时间为2026-11-14T15:29:43.269812Z（北京时间23:29:43）。</li>
+<li><code>archive_verification.json</code> SHA256：<code>eb1f24a3af953d4edf8bfb056d81bc6d0b60bee212f58bf8821f9272da2ff7b7</code>；<code>manifest.sha256</code>及逐文件记录保存在本机归档。公开摘要见<a href="../../audits/scale100-second-halt-archive-2026-11-29.json">归档证明</a>。</li>
+<li>首次复制触发Windows长路径限制，在同一副本中使用扩展路径补全并重新核对全部文件。未删除任何源文件，归档不位于源目录内，避免递归包含。源现场没有可复制的<code>.tmp</code>/<code>.rej</code>文件；日志中提到的容器内<code>.rej</code>不能冒充已取回的文件。</li>
+<li>当前仍为98项官方评分、49个完整配对、1条评分故障；剩余102项评分已包含该故障项。记录中的运行器、监督器、小时观察器均已退出。</li>
+</ul>
+<p>独立行为审阅见<a href="../pylint-4661-fixture-deletion/">38个夹具删除定性</a>。已确认门禁负向语法误阻断与Agent移走夹具推进阶段的时序；38路径与私有test_patch直接修改路径无交集，间接依赖和补丁应用失败的直接原因仍待验证。baseline未评分，不能作为成功/失败对照。</p>
+<h2 id="2-a">2. 申请A：隔离补丁应用诊断<a class="headerlink" href="#2-a" title="Permanent link">&para;</a></h2>
+<h3 id="_1">边界及固定输入<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<p>申请只启动短生命周期诊断容器，应用<strong>未经修改</strong>的已归档Agent补丁，保存四种命令的完整stdout、stderr、退出码、起点/结束树状态及<code>.rej</code>。不调模型、不跑pytest、eval.sh、官方评分器、分类器或统计，不挂载运行根/私有数据/gold/凭据，不修改正式镜像标签、起点证明或实验状态。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>固定值/约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原标签</td>
+<td><code>logicstar/sweb.eval.x86_64.pylint-dev_1776_pylint-4661:latest</code></td>
+</tr>
+<tr>
+<td>已审计Docker image ID</td>
+<td><code>sha256:383af8a360ac6a5fdd72527bfa0acec47800c2c5e08bd4f1b6380a41034a9ea0</code></td>
+</tr>
+<tr>
+<td>base_commit</td>
+<td><code>1d1619ef913b99b06647d2030bddff4800abdf63</code></td>
+</tr>
+<tr>
+<td>原镜像prepared HEAD</td>
+<td><code>a2861b2e5371c47e058fdc2bf1b9d42c30ce5c6b</code></td>
+</tr>
+<tr>
+<td>原HEAD及base的共同tree</td>
+<td><code>e39429f9c08dd3fc5aa99f250b4a399d5385b46e</code></td>
+</tr>
+<tr>
+<td>补丁SHA256</td>
+<td><code>55eb37000c3e809c97b86734ce0c61c1d70df125c5e7dce42dd8c783b4b81d36</code></td>
+</tr>
+<tr>
+<td>宿主输入/输出</td>
+<td>运行根外新建<code>.pytest_tmp/pylint_diag_&lt;实际UTC时间&gt;/input</code>和四个独立输出目录；不覆盖旧诊断</td>
+</tr>
+<tr>
+<td>网络及挂载</td>
+<td><code>--network none --pull never</code>；只读挂载输入，单次方法输出目录读写；不注入环境凭据，不挂载Docker socket</td>
+</tr>
+</tbody>
+</table>
+<p>执行前仅查询Docker状态及本地image inspect，核对上述ID、原来源记录RootFS。缺失/不一致则停止，不自动pull、导入、重建或启动Docker服务。不能只信<code>latest</code>。容器内先核对原HEAD/tree/工作树，任一差异停止。</p>
+<h3 id="powershell">拟执行命令（PowerShell规格，尚未执行或生成脚本文件）<a class="headerlink" href="#powershell" title="Permanent link">&para;</a></h3>
+<p>批准后才在宿主创建诊断目录，将归档补丁复制到input并再次验SHA256；这一步不修改原补丁。以下变量<code>$diagInput</code>和<code>$diagOutputRoot</code>分别指该新目录的input和output，必须先核对绝对路径在新诊断根内。使用4个全新容器，避免前一次失败留下的部分应用污染后一次；不按用户草图在同一工作树连续叠加四次应用。</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$diagImage</span> <span class="p">=</span> <span class="s1">'sha256:383af8a360ac6a5fdd72527bfa0acec47800c2c5e08bd4f1b6380a41034a9ea0'</span>
+<span class="nv">$diagCommand</span> <span class="p">=</span> <span class="sh">@'</span>
+<span class="sh">set -u</span>
+<span class="sh">cd /testbed || exit 90</span>
+<span class="sh">git rev-parse HEAD &gt; /output/image-head.txt</span>
+<span class="sh">git rev-parse 'HEAD^{tree}' &gt; /output/image-tree.txt</span>
+<span class="sh">git rev-parse '1d1619ef913b99b06647d2030bddff4800abdf63^{tree}' &gt; /output/base-tree.txt</span>
+<span class="sh">git status --porcelain=v1 --untracked-files=all &gt; /output/image-status.txt</span>
+<span class="sh">test "$(cat /output/image-head.txt)" = a2861b2e5371c47e058fdc2bf1b9d42c30ce5c6b || exit 91</span>
+<span class="sh">test "$(cat /output/image-tree.txt)" = e39429f9c08dd3fc5aa99f250b4a399d5385b46e || exit 92</span>
+<span class="sh">test "$(cat /output/base-tree.txt)" = e39429f9c08dd3fc5aa99f250b4a399d5385b46e || exit 93</span>
+<span class="sh">test ! -s /output/image-status.txt || exit 94</span>
+<span class="sh">test "$(sha256sum /input/model_patch.diff | cut -d ' ' -f1)" = 55eb37000c3e809c97b86734ce0c61c1d70df125c5e7dce42dd8c783b4b81d36 || exit 95</span>
+<span class="sh"># 只在一次性容器中切到指定base，先记录image原始状态；两者tree必须一致。</span>
+<span class="sh">git checkout --detach 1d1619ef913b99b06647d2030bddff4800abdf63 &gt; /output/checkout.stdout.log 2&gt; /output/checkout.stderr.log || exit 96</span>
+<span class="sh">git rev-parse HEAD &gt; /output/start-head.txt</span>
+<span class="sh">git rev-parse 'HEAD^{tree}' &gt; /output/start-tree.txt</span>
+<span class="sh">git status --porcelain=v1 --untracked-files=all &gt; /output/start-status.txt</span>
+<span class="sh">test "$(cat /output/start-tree.txt)" = e39429f9c08dd3fc5aa99f250b4a399d5385b46e || exit 97</span>
+<span class="sh">test ! -s /output/start-status.txt || exit 98</span>
+<span class="sh">case "$1" in</span>
+<span class="sh">  verbose) git apply --verbose /input/model_patch.diff &gt; /output/apply.stdout.log 2&gt; /output/apply.stderr.log; rc=$? ;;</span>
+<span class="sh">  threeway) git apply --verbose --3way /input/model_patch.diff &gt; /output/apply.stdout.log 2&gt; /output/apply.stderr.log; rc=$? ;;</span>
+<span class="sh">  reject) git apply --verbose --reject /input/model_patch.diff &gt; /output/apply.stdout.log 2&gt; /output/apply.stderr.log; rc=$? ;;</span>
+<span class="sh">  patch) patch --batch --forward --fuzz=5 -p1 -i /input/model_patch.diff &gt; /output/apply.stdout.log 2&gt; /output/apply.stderr.log; rc=$? ;;</span>
+<span class="sh">  *) exit 99 ;;</span>
+<span class="sh">esac</span>
+<span class="sh">printf '%s\n' "$rc" &gt; /output/apply.exit-code.txt</span>
+<span class="sh">git status --porcelain=v1 --untracked-files=all &gt; /output/end-status.txt</span>
+<span class="sh">git diff HEAD --stat &gt; /output/end-diff-stat.txt</span>
+<span class="sh">find . -type f -name '*.rej' -print0 &gt; /output/reject-paths.bin</span>
+<span class="sh">tar --null -T /output/reject-paths.bin -cf /output/rejects.tar 2&gt; /output/reject-export.stderr.log</span>
+<span class="sh">exit "$rc"</span>
+<span class="sh">'@</span>
+<span class="k">foreach</span> <span class="p">(</span><span class="nv">$diagMethod</span> <span class="k">in</span> <span class="p">@(</span><span class="s1">'verbose'</span><span class="p">,</span><span class="s1">'threeway'</span><span class="p">,</span><span class="s1">'reject'</span><span class="p">,</span><span class="s1">'patch'</span><span class="p">))</span> <span class="p">{</span>
+    <span class="nv">$diagOutput</span> <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$diagOutputRoot</span> <span class="nv">$diagMethod</span>
+    <span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Path</span> <span class="nv">$diagOutput</span> <span class="n">-ErrorAction</span> <span class="n">Stop</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+    <span class="c"># 执行包装器须为每个容器记录唯一name/cid及180秒超时；超时仅停止该诊断容器。</span>
+    <span class="n">docker</span> <span class="n">run</span> <span class="p">-</span><span class="n">-rm</span> <span class="p">-</span><span class="n">-network</span> <span class="n">none</span> <span class="p">-</span><span class="n">-pull</span> <span class="n">never</span> <span class="p">-</span><span class="n">-entrypoint</span> <span class="p">/</span><span class="n">bin</span><span class="p">/</span><span class="n">bash</span> <span class="p">`</span>
+      <span class="p">-</span><span class="n">-mount</span> <span class="s2">"type=bind,source=$diagInput,target=/input,readonly"</span> <span class="p">`</span>
+      <span class="p">-</span><span class="n">-mount</span> <span class="s2">"type=bind,source=$diagOutput,target=/output"</span> <span class="p">`</span>
+      <span class="nv">$diagImage</span> <span class="n">-c</span> <span class="nv">$diagCommand</span> <span class="n">_</span> <span class="nv">$diagMethod</span>
+    <span class="nv">$LASTEXITCODE</span> <span class="p">|</span> <span class="nb">Set-Content</span> <span class="n">-LiteralPath</span> <span class="p">(</span><span class="nb">Join-Path</span> <span class="nv">$diagOutput</span> <span class="s1">'docker.exit-code.txt'</span><span class="p">)</span> <span class="n">-Encoding</span> <span class="n">utf8</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>该命令规格在一次性容器中应用补丁，<strong>会修改诊断容器的工作树</strong>，并非容器内完全只读；对正式实验和归档输入只读。实际执行包装器的唯一name/cid、超时、Docker命令参数转义须在获准后实现和核对，当前没有执行上述块。诊断产物留在本地，公开只提交脱敏结论与哈希，不上传原始补丁或gold。</p>
+<p>切换到base会改变HEAD身份，即使tree相同也须在报告中标明，因此诊断不能冒称逐项复现原harness。若诊断与原日志不一致，先报告差异，再申请保留原prepared HEAD的额外对照或真实harness命令链诊断；不自动扩展范围。</p>
+<h3 id="_2">预期输出与判定边界<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>每种命令独立的stdout/stderr/退出码、原镜像和base树状态、结束工作树及全部可取回<code>.rej</code>；对失败hunk关联具体文件，区分缺文件、上下文、编码、索引、应用命令与起点差异。</li>
+<li><code>corrupt patch</code>支持格式问题，但须定位具体补丁字节；<code>does not exist in index</code>支持路径/索引不匹配，不能只凭这句话证明由38个删除导致。删除diff在干净起点可能合法，必须结合失败hunk。</li>
+<li>全部成功而原harness失败仅表明差异尚未复现，需核对命令链、HEAD、环境、索引及日志缺口；不能直接宣告C类环境已证实。baseline未评分的事实保持不变。</li>
+<li>输出只形成诊断结论和处置候选；不批准补评分、改补丁、重跑、排除样本、生成resume2或恢复。</li>
+</ul>
+<h2 id="3-b">3. 申请B：隔离工作区适配实现与测试<a class="headerlink" href="#3-b" title="Permanent link">&para;</a></h2>
+<p>该申请与A分开审批。拟按<a href="../scale100-recovery-adapter-design/">适配设计</a>实施以下范围：</p>
+<ol>
+<li>扩展<code>scale100_classify_existing.py</code>的真实<code>grade_infra_failure</code>与<code>model_call_error</code>原因审阅：候选动作与批准状态分开；有可信Agent补丁仅能形成补评分候选，无补丁也须外部中断证据，不自动rerun/excluded。</li>
+<li><code>scale100_recovery.py</code>从真实归档halt读取原因及SHA256，区分评分任务和被连带停止Agent；保留第一次中断账本，不再硬编码PermissionError，成本排除保持独立审阅。</li>
+<li>只在运行根外的隔离代码工作区实施。当前承载冻结控制脚本的工作区也不原位改写；优先另建隔离worktree，保留原70文件、6脚本及两个attempt现场。</li>
+<li>保存的真实halt只读派生脱敏fixture，在<code>SIMULATION_ONLY</code>合成目录测试分类、原因映射、任务/容器/停止事件关联、成本去重、矛盾证据阻断、已评分保护及仅评分不调Agent。没有有效批准应拒绝，拒绝时正式根无写入。</li>
+<li>测试/模拟只使用合成结果及独立模拟进程，真实模型和官方评分调用为0；不得读取生产gold进行模拟。基线也失败不得仅凭布尔值误判环境原因。</li>
+<li>推送适配代码并等待公开CI。B批准只覆盖实现/测试/模拟/CI，<strong>不包括对正式运行根调用分类器主入口、新计划生成或resume</strong>；这些须在诊断、处置和适配审阅后再次明确批准。</li>
+</ol>
+<h2 id="4">4. 待批准处置表<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>候选</th>
+<th>当前结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pylint-4661 gated</td>
+<td>原补丁仅补评分/新Agent/其他处置</td>
+<td>不定案；等待诊断、strict及评分契约审阅与明确批准，不修补丁、不记unresolved、不自动重采样</td>
+</tr>
+<tr>
+<td>Pylint-4661 baseline</td>
+<td>新attempt</td>
+<td>不定案；任务与halt中<code>0a8b80d3e343</code>的关联待确认，不推算缺失耗时</td>
+</tr>
+<tr>
+<td>Pylint-4661整对</td>
+<td>主P90是否排除</td>
+<td>不定案；须外部中断证据与批准，不因此删预注册解决率样本</td>
+</tr>
+<tr>
+<td>Django-11999 / 12155</td>
+<td>维持既定草案</td>
+<td>收尾完整审阅；保留原Agent/补评分区别及12155主P90整对排除</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5">5. 等待指示<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>请明确批准A、B或限定其中范围后再执行。批准A/B不自动批准恢复；若只批准A，则B继续仅为设计。批准前不执行任何容器、模型、评分器或分类器；不改恢复代码、原始现场、冻结输入，不生成正式成本文件、全量核验或统计，不打tag/release。文档提交的CI全绿只确认记录通过检查，不能替代这些授权和实验验收。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.top", "navigation.tabs", "toc.integrate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
